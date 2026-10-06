@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { getRaffle } from '../data/raffles'
+import { fetchRaffle, buyTickets } from '../lib/raffles'
 import { usePageTransition } from '../components/PageTransition'
 
 const toFa = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d])
@@ -13,62 +13,185 @@ const fade = (delay = 0) => ({
 })
 
 const btnClass =
-  'mt-6 block w-full py-3 rounded-xl bg-white text-brand-700 font-extrabold shadow-xl shadow-black/20 transition-transform duration-150 hover:scale-105 active:scale-95'
+  'mt-6 block w-full py-3 rounded-xl bg-white text-brand-700 font-extrabold shadow-xl shadow-black/20 transition-transform duration-150 hover:scale-105 active:scale-95 disabled:opacity-50 disabled:hover:scale-100'
 
-function Slots({ total, filled }) {
+function Slots({ total, filled, justBoughtNumbers = [] }) {
+  const shown = Math.min(total, 30)
   return (
     <div className="flex flex-wrap gap-2 justify-center">
-      {Array.from({ length: total }).map((_, i) => (
-        <motion.div
-          key={i}
-          initial={{ scale: 0 }}
-          animate={{ scale: 1 }}
-          transition={{
-            type: 'spring',
-            stiffness: 400,
-            damping: 20,
-            delay: 0.3 + i * 0.05,
-          }}
-          className={`w-9 h-9 rounded-full grid place-items-center text-sm font-bold transition-colors duration-300 ${
-            i < filled
-              ? 'bg-white text-brand-700'
-              : 'border-2 border-dashed border-white/40 text-white/40'
-          }`}
-        >
-          {i < filled ? '✓' : toFa(i + 1)}
-        </motion.div>
-      ))}
+      {Array.from({ length: shown }).map((_, i) => {
+        const num = i + 1
+        const isMine = justBoughtNumbers.includes(num)
+        const isFilled = num <= filled
+        return (
+          <motion.div
+            key={i}
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            transition={{
+              type: 'spring',
+              stiffness: 400,
+              damping: 20,
+              delay: 0.3 + i * 0.02,
+            }}
+            className={`w-9 h-9 rounded-full grid place-items-center text-sm font-bold transition-colors duration-300 ${
+              isMine
+                ? 'bg-emerald-400 text-emerald-950 ring-2 ring-emerald-200'
+                : isFilled
+                  ? 'bg-white text-brand-700'
+                  : 'border-2 border-dashed border-white/40 text-white/40'
+            }`}
+          >
+            {isFilled ? '✓' : toFa(num)}
+          </motion.div>
+        )
+      })}
     </div>
   )
 }
 
-function StatusPanel({ raffle }) {
-  const left = raffle.capacity - raffle.joined
+function PurchaseForm({ raffle, onSuccess }) {
+  const remaining = raffle.capacity - raffle.joined
+  const [quantity, setQuantity] = useState(1)
+  const [name, setName] = useState('')
+  const [phone, setPhone] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState(null)
 
-  if (raffle.status === 'open') {
+  const total = quantity * raffle.ticket_price
+
+  const dec = () => setQuantity((q) => Math.max(1, q - 1))
+  const inc = () => setQuantity((q) => Math.min(remaining, q + 1))
+
+  const submit = async (e) => {
+    e.preventDefault()
+    if (!name.trim() || !phone.trim()) {
+      setError('نام و شماره تماس رو کامل وارد کن.')
+      return
+    }
+    setSubmitting(true)
+    setError(null)
+    try {
+      const rows = await buyTickets({
+        raffleId: raffle.id,
+        quantity,
+        buyerName: name.trim(),
+        buyerPhone: phone.trim(),
+      })
+      onSuccess(rows.map((r) => r.ticket_number))
+    } catch (err) {
+      setError('ثبت بلیط با خطا مواجه شد، دوباره امتحان کن.')
+      console.error(err)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="text-right mt-2 space-y-3">
+      <div>
+        <label className="block text-xs text-ice mb-1">نام و نام‌خانوادگی</label>
+        <input
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          className="w-full rounded-xl bg-white/10 border border-white/20 px-4 py-2.5 text-white placeholder:text-white/40 outline-none focus:border-white/50"
+          placeholder="مثلاً علی رضایی"
+        />
+      </div>
+
+      <div>
+        <label className="block text-xs text-ice mb-1">شماره تماس</label>
+        <input
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+          type="tel"
+          dir="ltr"
+          className="w-full rounded-xl bg-white/10 border border-white/20 px-4 py-2.5 text-white placeholder:text-white/40 outline-none focus:border-white/50 text-left"
+          placeholder="09xxxxxxxxx"
+        />
+      </div>
+
+      <div>
+        <label className="block text-xs text-ice mb-1">تعداد بلیط</label>
+        <div className="flex items-center justify-center gap-4 bg-white/10 border border-white/20 rounded-xl py-2">
+          <button
+            type="button"
+            onClick={dec}
+            className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-xl font-bold"
+          >
+            −
+          </button>
+          <span className="text-xl font-extrabold w-10 text-center">
+            {toFa(quantity)}
+          </span>
+          <button
+            type="button"
+            onClick={inc}
+            className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-xl font-bold"
+          >
+            +
+          </button>
+        </div>
+        <p className="text-center text-xs text-ice/70 mt-1">
+          حداکثر {toFa(remaining)} بلیط باقی مونده
+        </p>
+      </div>
+
+      {error && <p className="text-red-300 text-sm text-center">{error}</p>}
+
+      <button type="submit" disabled={submitting} className={btnClass}>
+        {submitting
+          ? 'در حال ثبت...'
+          : `ثبت‌نام و خرید (${total.toLocaleString('fa-IR')} تومان)`}
+      </button>
+    </form>
+  )
+}
+
+function StatusPanel({ raffle, boughtNumbers, onBuySuccess }) {
+  if (raffle.computedStatus === 'open') {
     return (
       <>
-        <Slots total={raffle.capacity} filled={raffle.joined} />
+        <Slots
+          total={raffle.capacity}
+          filled={raffle.joined}
+          justBoughtNumbers={boughtNumbers}
+        />
         <p className="text-ice text-sm mt-4">
-          {toFa(raffle.joined)} از {toFa(raffle.capacity)} نفر ثبت‌نام کردن، فقط{' '}
-          {toFa(left)} جای خالی مونده
+          {toFa(raffle.joined)} از {toFa(raffle.capacity)} بلیط فروخته شده
         </p>
-        <button className={btnClass}>
-          ثبت‌نام و خرید بلیط ({raffle.price})
-        </button>
-        <p className="text-ice/70 text-xs mt-3">
-          هر نفر یک بلیط. قرعه‌کشی بعد از تکمیل ظرفیت شروع می‌شه.
-        </p>
+
+        {boughtNumbers.length > 0 && (
+          <div className="mt-4 p-3 rounded-xl bg-emerald-400/15 border border-emerald-400/30">
+            <p className="text-emerald-300 font-bold text-sm">بلیطت ثبت شد 🎉</p>
+            <p className="text-ice text-xs mt-1">
+              شماره{boughtNumbers.length > 1 ? '‌های' : '‌ی'} بلیط تو:{' '}
+              <span className="font-bold text-white">
+                {boughtNumbers.map(toFa).join('، ')}
+              </span>
+            </p>
+            <p className="text-ice/60 text-[11px] mt-1">
+              این شماره‌ها رو نگه‌دار، موقع قرعه‌کشی لایو همین‌ها قرعه‌کشی می‌شن.
+            </p>
+          </div>
+        )}
+
+        <div className={boughtNumbers.length > 0 ? 'mt-5 pt-5 border-t border-white/10' : ''}>
+          {boughtNumbers.length > 0 && (
+            <p className="text-ice text-xs mb-2">می‌خوای بلیط بیشتری بخری؟</p>
+          )}
+          <PurchaseForm raffle={raffle} onSuccess={onBuySuccess} />
+        </div>
       </>
     )
   }
 
-  if (raffle.status === 'full') {
+  if (raffle.computedStatus === 'full') {
     return (
       <>
         <Slots total={raffle.capacity} filled={raffle.capacity} />
         <p className="font-extrabold text-xl mt-5">ظرفیت تکمیل شد 🎉</p>
-        <p className="text-ice text-sm mt-2">قرعه‌کشی زنده: {raffle.liveAt}</p>
+        <p className="text-ice text-sm mt-2">قرعه‌کشی زنده: {raffle.live_at}</p>
         <p className="text-ice/70 text-xs mt-3">
           لینک لایو همون موقع همین‌جا فعال می‌شه.
         </p>
@@ -76,7 +199,7 @@ function StatusPanel({ raffle }) {
     )
   }
 
-  if (raffle.status === 'live') {
+  if (raffle.computedStatus === 'live') {
     return (
       <>
         <div className="flex items-center justify-center gap-2 font-extrabold text-xl">
@@ -86,7 +209,12 @@ function StatusPanel({ raffle }) {
           </span>
           قرعه‌کشی همین الان لایوه
         </div>
-        <a href={raffle.liveUrl} target="_blank" rel="noreferrer" className={btnClass}>
+        <a
+          href={raffle.live_url}
+          target="_blank"
+          rel="noreferrer"
+          className={btnClass}
+        >
           تماشای لایو
         </a>
       </>
@@ -96,7 +224,9 @@ function StatusPanel({ raffle }) {
   return (
     <>
       <p className="text-ice text-sm">برنده‌ی این دوره</p>
-      <p className="text-3xl font-extrabold mt-2">🏆 {raffle.winner}</p>
+      <p className="text-3xl font-extrabold mt-2">
+        🏆 {raffle.winner_ticket_id ? 'اعلام شد' : 'به‌زودی'}
+      </p>
       <p className="text-ice/70 text-xs mt-4">دوره‌ی بعدی به‌زودی اعلام می‌شه.</p>
     </>
   )
@@ -104,10 +234,31 @@ function StatusPanel({ raffle }) {
 
 export default function Raffle() {
   const { id } = useParams()
-  const raffle = getRaffle(id)
+  const [raffle, setRaffle] = useState(null)
+  const [error, setError] = useState(null)
+  const [boughtNumbers, setBoughtNumbers] = useState([])
   const go = usePageTransition()
 
-  if (!raffle) {
+  const load = () => {
+    fetchRaffle(id)
+      .then(setRaffle)
+      .catch((err) => setError(err.message))
+  }
+
+  useEffect(() => {
+    setRaffle(null)
+    setError(null)
+    setBoughtNumbers([])
+    load()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id])
+
+  const handleBuySuccess = (numbers) => {
+    setBoughtNumbers((prev) => [...prev, ...numbers])
+    load()
+  }
+
+  if (error) {
     return (
       <section className="relative z-10 max-w-lg mx-auto px-4 pt-40 text-center">
         <p className="text-2xl font-extrabold">این قرعه‌کشی پیدا نشد 🤔</p>
@@ -117,6 +268,14 @@ export default function Raffle() {
         >
           مشاهده‌ی همه‌ی قرعه‌کشی‌ها
         </button>
+      </section>
+    )
+  }
+
+  if (!raffle) {
+    return (
+      <section className="relative z-10 max-w-lg mx-auto px-4 pt-40 text-center text-ice">
+        در حال بارگذاری...
       </section>
     )
   }
@@ -134,7 +293,7 @@ export default function Raffle() {
         ← همه‌ی قرعه‌کشی‌ها
       </Link>
 
-      <div className="grid md:grid-cols-2 gap-10 items-center">
+      <div className="grid md:grid-cols-2 gap-10 items-start">
         <motion.div
           {...fade(0)}
           className="aspect-square rounded-3xl bg-white/10 border border-white/20 grid place-items-center relative"
@@ -159,14 +318,18 @@ export default function Raffle() {
             {raffle.title}
           </motion.h1>
           <motion.p {...fade(0.2)} className="text-ice leading-8 mt-3">
-            {raffle.desc}
+            {raffle.description}
           </motion.p>
 
           <motion.div
             {...fade(0.25)}
             className="mt-8 p-6 rounded-3xl bg-white/10 border border-white/20 text-center"
           >
-            <StatusPanel raffle={raffle} />
+            <StatusPanel
+              raffle={raffle}
+              boughtNumbers={boughtNumbers}
+              onBuySuccess={handleBuySuccess}
+            />
           </motion.div>
         </div>
       </div>

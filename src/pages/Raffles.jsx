@@ -1,5 +1,6 @@
+import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
-import { raffles } from '../data/raffles'
+import { fetchRafflesWithCounts } from '../lib/raffles'
 import { usePageTransition } from '../components/PageTransition'
 
 const statusMeta = {
@@ -17,7 +18,7 @@ const fade = (delay = 0) => ({
 
 function RaffleCard({ raffle, index }) {
   const go = usePageTransition()
-  const meta = statusMeta[raffle.status]
+  const meta = statusMeta[raffle.computedStatus]
   const pct = Math.round((raffle.joined / raffle.capacity) * 100)
 
   return (
@@ -34,24 +35,34 @@ function RaffleCard({ raffle, index }) {
       </div>
 
       <h3 className="text-xl font-extrabold mt-4">{raffle.title}</h3>
-      <p className="text-ice text-sm mt-1 leading-6">{raffle.desc}</p>
+      <p className="text-ice text-sm mt-1 leading-6">{raffle.description}</p>
 
       <div className="mt-4">
         <div className="h-2 rounded-full bg-white/10 overflow-hidden">
           <div
             className="h-full rounded-full bg-white transition-all duration-500"
-            style={{ width: `${pct}%` }}
+            style={{ width: `${Math.min(100, pct)}%` }}
           />
         </div>
-        <p className="text-xs text-ice/70 mt-2">
-          {raffle.joined} از {raffle.capacity} نفر · قیمت بلیط {raffle.price}
-        </p>
+        <div className="text-xs text-ice/70 mt-2">
+          {raffle.joined} از {raffle.capacity} بلیط · قیمت بلیط{' '}
+          {raffle.ticket_price.toLocaleString('fa-IR')} تومان
+        </div>
       </div>
     </motion.button>
   )
 }
 
 export default function Raffles() {
+  const [raffles, setRaffles] = useState(null)
+  const [error, setError] = useState(null)
+
+  useEffect(() => {
+    fetchRafflesWithCounts()
+      .then(setRaffles)
+      .catch((err) => setError(err.message))
+  }, [])
+
   return (
     <section className="relative z-10 max-w-5xl mx-auto px-4 pt-32 pb-24">
       <motion.div {...fade(0)} className="text-center mb-10">
@@ -61,11 +72,23 @@ export default function Raffles() {
         </h1>
       </motion.div>
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        {raffles.map((r, i) => (
-          <RaffleCard key={r.id} raffle={r} index={i} />
-        ))}
-      </div>
+      {error && (
+        <p className="text-center text-red-300 bg-red-500/10 border border-red-500/30 rounded-xl p-4">
+          مشکلی در دریافت اطلاعات پیش اومد: {error}
+        </p>
+      )}
+
+      {!error && !raffles && (
+        <p className="text-center text-ice">در حال بارگذاری...</p>
+      )}
+
+      {raffles && (
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {raffles.map((r, i) => (
+            <RaffleCard key={r.id} raffle={r} index={i} />
+          ))}
+        </div>
+      )}
     </section>
   )
 }
