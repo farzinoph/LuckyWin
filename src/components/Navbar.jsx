@@ -8,6 +8,7 @@ import {
 } from 'framer-motion'
 import { usePageTransition } from './PageTransition'
 import { useActiveSection } from '../context/ActiveSectionContext'
+import { useAuth } from '../context/AuthContext'
 
 const links = [
   { to: '/', label: 'خانه', section: 'home' },
@@ -19,6 +20,7 @@ export default function Navbar() {
   const go = usePageTransition()
   const location = useLocation()
   const [activeSection] = useActiveSection()
+  const { user, signOut } = useAuth()
   const [scrolled, setScrolled] = useState(false)
   const [hovered, setHovered] = useState(null)
   const [open, setOpen] = useState(false)
@@ -126,9 +128,14 @@ export default function Navbar() {
           <motion.button
             whileHover="hover"
             whileTap={{ scale: 0.95 }}
+            onClick={(event) => {
+              if (user) signOut().catch((error) => console.error('Sign out failed', error))
+              else go('/login', event)
+            }}
+            aria-label={user ? 'خروج از حساب' : 'ورود به حساب'}
             className="relative overflow-hidden px-5 py-2.5 rounded-full bg-white text-brand-700 text-sm font-extrabold"
           >
-            <span className="relative z-10">ورود</span>
+            <span className="relative z-10">{user ? 'خروج' : 'ورود'}</span>
             <motion.span
               variants={{ hover: { x: ['-150%', '150%'] } }}
               transition={{ duration: 0.7 }}

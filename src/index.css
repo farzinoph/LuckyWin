@@ -62,3 +62,8 @@ body {
 .wheel-pulse {
   animation: wheel-pulse 1.6s ease-in-out infinite;
 }
+
+.auth-glass-card {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.19), rgba(255, 255, 255, 0.09) 45%, rgba(11, 26, 74, 0.58));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -20px 48px rgba(11, 26, 74, 0.16);
+}
