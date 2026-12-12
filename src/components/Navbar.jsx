@@ -50,19 +50,17 @@ export default function Navbar() {
   }
 
   return (
-    <div className="fixed top-4 inset-x-0 z-50 flex justify-center px-4">
+    <div className="fixed top-0 inset-x-0 z-50 flex justify-center px-3">
       <motion.nav
         initial={{ y: -80, opacity: 0 }}
         animate={{
           y: 0,
           opacity: 1,
-          maxWidth: scrolled ? 760 : 1100,
-          backgroundColor: scrolled
-            ? 'rgba(11, 26, 74, 0.85)'
-            : 'rgba(255, 255, 255, 0.16)',
+          maxWidth: scrolled ? 1240 : 1320,
+          backgroundColor: 'rgba(255, 255, 255, 0.97)',
         }}
         transition={{ type: 'spring', stiffness: 200, damping: 24 }}
-        className="relative w-full h-16 rounded-full border border-white/20 shadow-xl shadow-black/20 px-3 flex items-center justify-between"
+        className="site-nav relative w-full h-[4.5rem] border border-white/20 shadow-xl shadow-black/20 px-3 sm:px-5 flex items-center justify-between"
       >
         <Link
           to="/"
@@ -72,11 +70,11 @@ export default function Navbar() {
           <motion.span
             whileHover={{ rotate: 360, scale: 1.1 }}
             transition={{ duration: 0.6 }}
-            className="w-10 h-10 rounded-full bg-white grid place-items-center text-lg"
+            className="nav-mark w-10 h-10 rounded-xl bg-white grid place-items-center text-lg"
           >
             🎁
           </motion.span>
-          <span className="text-lg font-extrabold">برد شانسی</span>
+          <span className="text-lg font-extrabold">شانس مانس</span>
         </Link>
 
         <ul
@@ -91,6 +89,7 @@ export default function Navbar() {
                   to={l.to}
                   onClick={handleNav(l.to)}
                   onMouseEnter={() => setHovered(l.to)}
+                  aria-current={active ? 'page' : undefined}
                   className={`relative block px-4 py-2 text-sm font-medium transition-colors ${
                     active ? 'text-white' : 'text-ice'
                   }`}

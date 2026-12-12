@@ -47,6 +47,10 @@ export async function fetchRaffle(id) {
 }
 
 export async function buyTickets({ raffleId, quantity, buyerName, buyerPhone }) {
+  const { data: { user }, error: authError } = await supabase.auth.getUser()
+  if (authError) throw authError
+  if (!user) throw new Error('برای خرید باید وارد حساب کاربری شوی.')
+
   const { count, error: cErr } = await supabase
     .from('tickets')
     .select('*', { count: 'exact', head: true })

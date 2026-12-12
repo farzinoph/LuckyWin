@@ -97,7 +97,7 @@ const cardAnim = {
 function RuleCard({ rule, index }) {
   return (
     <motion.div variants={cardAnim}>
-      <div className="group relative h-full min-h-52 overflow-hidden rounded-3xl border border-white/15 bg-linear-to-br from-white/14 via-white/8 to-white/4 p-5 text-right shadow-lg shadow-black/5 transition-all duration-300 hover:-translate-y-1.5 hover:border-white/35 hover:shadow-xl hover:shadow-black/15 sm:min-h-56 sm:p-6">
+      <div className="rule-card group relative h-full min-h-52 overflow-hidden rounded-3xl border border-white/15 bg-linear-to-br from-white/14 via-white/8 to-white/4 p-5 text-right shadow-lg shadow-black/5 transition-all duration-300 hover:-translate-y-1.5 hover:border-white/35 hover:shadow-xl hover:shadow-black/15 sm:min-h-56 sm:p-6">
         {/* خط نور بالای کارت */}
         <span className="absolute inset-x-0 top-0 h-0.5 origin-right scale-x-0 bg-white transition-transform duration-500 group-hover:scale-x-100" />
 
@@ -125,7 +125,7 @@ export default function RulesSection() {
   return (
     <section
       id="rules"
-      className="snap-start min-h-svh flex flex-col justify-center max-w-6xl mx-auto px-4 py-20 md:py-24"
+      className="rules-section snap-start min-h-svh flex flex-col justify-center max-w-6xl mx-auto px-4 py-20 md:py-24"
     >
       {/* عنوان بخش */}
       <motion.div

@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 
 const Ctx = createContext(() => {})
+// eslint-disable-next-line react-refresh/only-export-components
 export const usePageTransition = () => useContext(Ctx)
 
 export function PageTransitionProvider({ children }) {

@@ -1,17 +1,11 @@
 import { useEffect } from 'react'
 import { motion } from 'framer-motion'
 import RaffleWheel from '../components/RaffleWheel'
-import StatChip from '../components/StatChip'
 import FloatingPrizes from '../components/FloatingPrizes'
+import ScrollSequence from '../components/ScrollSequence'
 import RulesSection from '../components/RulesSection'
 import { usePageTransition } from '../components/PageTransition'
 import { useActiveSection } from '../context/ActiveSectionContext'
-
-const stats = [
-  { label: 'بلیط‌ها', value: '۲۵۳,۴۸۲' },
-  { label: 'قرعه‌کشی بعدی', value: '۲ روز دیگر' },
-  { label: 'ارزش جایزه', value: '۱۵۰ میلیون' },
-]
 
 const aboutValues = [
   { number: '۰۱', title: 'قوانین روشن', text: 'شرایط هر دوره پیش از شرکت در دسترس است.' },
@@ -22,11 +16,11 @@ const aboutValues = [
 const faqs = [
   {
     q: 'قرعه‌کشی چطور برگزار می‌شه؟',
-    a: 'برای هر بلیط یک برگه‌ی کاغذی با شماره‌ی مشخص چاپ می‌شه. همه‌ی برگه‌ها داخل یک ظرف ریخته می‌شن و توی لایو یک نفر به‌صورت تصادفی انتخاب می‌شه.',
+    a: 'برای هر شانس مانس یک شماره‌ی مشخص ثبت می‌شه. همه‌ی شماره‌ها در قرعه‌کشی شرکت می‌کنن و برنده به‌صورت تصادفی انتخاب می‌شه.',
   },
   {
     q: 'از کجا مطمئن باشم قرعه‌کشی واقعیه؟',
-    a: 'کل فرآیند به‌صورت زنده پخش می‌شه و لیست شماره‌بلیط‌ها هم از قبل توی سایت عمومیه، پس هر کسی می‌تونه راستی‌آزمایی کنه.',
+    a: 'کل فرآیند به‌صورت زنده پخش می‌شه و فهرست شماره‌های شانس مانس‌ها از قبل در سایت نمایش داده می‌شه تا همه بتونن نتیجه رو بررسی کنن.',
   },
   {
     q: 'اگه برنده شدم چیکار کنم؟',
@@ -82,63 +76,89 @@ export default function Home() {
   }, [])
 
   return (
-    <div className="h-svh overflow-y-auto snap-y snap-mandatory">
+    <>
+    <div className="lucky-home h-svh overflow-y-auto scroll-smooth snap-y snap-mandatory">
       <section
         id="home"
-        className="relative snap-start min-h-svh max-w-3xl mx-auto px-4 pt-24 pb-5 flex flex-col items-center justify-between text-center"
+        className="hero-section relative isolate snap-start min-h-svh overflow-hidden px-4 pb-8 pt-24 sm:px-8 lg:pt-28"
       >
+        <div className="hero-glow hero-glow-one" aria-hidden="true" />
+        <div className="hero-glow hero-glow-two" aria-hidden="true" />
         <FloatingPrizes />
 
-        <div className="relative z-10">
-          <motion.p {...fadeUp(0)} className="text-ice font-bold text-sm">
-            قرعه‌کشی زنده
-          </motion.p>
+        <div className="relative z-10 mx-auto grid min-h-[calc(100svh-8rem)] max-w-7xl items-center gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
+          <div className="order-2 text-center lg:order-1 lg:text-right">
+            <motion.p {...fadeUp(0)} className="hero-kicker mx-auto lg:mx-0">
+              <span className="hero-live-dot" />
+              هیجانِ برنده شدن، همین‌جا شروع می‌شه
+            </motion.p>
 
-          <motion.h1
-            {...fadeUp(0.1)}
-            className="font-extrabold leading-snug mt-2 text-[clamp(1.6rem,5.2svh,3rem)]"
-          >
-            یک جایزه، یک برنده.
-            <br />
-            شاید این بار تو!
-          </motion.h1>
-
-          <motion.p
-            {...fadeUp(0.2)}
-            className="text-ice leading-7 mt-2 max-w-md mx-auto text-sm md:text-base"
-          >
-            ثبت‌نام کن، بلیط بگیر و لحظه‌ی قرعه‌کشی رو زنده ببین.
-          </motion.p>
-        </div>
-
-        <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.7, delay: 0.3 }}
-          className="relative z-10 py-3"
-        >
-          <RaffleWheel />
-        </motion.div>
-
-        <div className="relative z-10 flex flex-col items-center gap-4">
-          <motion.div {...fadeUp(0.5)}>
-            <button
-              onClick={(e) => go('/raffles', e)}
-              className="px-8 py-3 rounded-xl bg-white text-brand-700 font-extrabold shadow-xl shadow-black/20 transition-transform duration-150 hover:scale-105 active:scale-95"
+            <motion.h1
+              {...fadeUp(0.1)}
+              className="mx-auto mt-6 max-w-2xl text-4xl font-black leading-[1.3] tracking-tight sm:text-5xl lg:mx-0 lg:text-6xl"
             >
-              همین الان شرکت کن
-            </button>
-          </motion.div>
+              این بار، شاید
+              <span className="hero-title-highlight"> نوبت تو باشه.</span>
+            </motion.h1>
+
+            <motion.p
+              {...fadeUp(0.2)}
+              className="mx-auto mt-5 max-w-xl text-base leading-8 text-blue-100/80 sm:text-lg lg:mx-0"
+            >
+              توی قرعه‌کشی‌های شفاف شانس‌مانس شرکت کن، بلیت بگیر و لحظه‌ی انتخاب برنده رو زنده ببین.
+            </motion.p>
+
+            <motion.div {...fadeUp(0.3)} className="mt-8 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
+              <button
+                onClick={(e) => go('/raffles', e)}
+                className="hero-primary-button group inline-flex min-h-14 items-center justify-center gap-3 rounded-2xl px-7 text-base font-extrabold text-[#142b62] transition duration-200 hover:-translate-y-0.5 active:translate-y-0"
+              >
+                دیدن قرعه‌کشی‌ها
+                <span aria-hidden="true" className="text-xl transition-transform group-hover:-translate-x-1">←</span>
+              </button>
+              <a href="#rules" onClick={(e) => { e.preventDefault(); document.getElementById('rules')?.scrollIntoView({ behavior: 'smooth' }) }} className="hero-secondary-button inline-flex min-h-14 items-center justify-center rounded-2xl px-6 text-sm font-bold text-white transition-colors hover:bg-white/10">
+                چطور کار می‌کنه؟
+              </a>
+            </motion.div>
+
+            <motion.div {...fadeUp(0.4)} className="mt-10 flex flex-wrap justify-center gap-x-7 gap-y-3 text-sm text-blue-100/70 lg:justify-start">
+              <span className="inline-flex items-center gap-2"><span className="hero-check">✓</span> قوانین روشن</span>
+              <span className="inline-flex items-center gap-2"><span className="hero-check">✓</span> اعلام نتیجه در لایو</span>
+              <span className="inline-flex items-center gap-2"><span className="hero-check">✓</span> پیگیری برنده</span>
+            </motion.div>
+          </div>
 
           <motion.div
-            {...fadeUp(0.6)}
-            className="flex flex-wrap justify-center gap-2"
+            initial={{ opacity: 0, scale: 0.92, y: 18 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.2, ease: 'easeOut' }}
+            className="relative order-1 mx-auto w-full max-w-[32rem] lg:order-2"
           >
-            {stats.map((s) => (
-              <StatChip key={s.label} {...s} />
-            ))}
+            <div className="hero-wheel-orbit" aria-hidden="true" />
+            <div className="hero-wheel-card relative z-10 rounded-[2rem] p-5 sm:p-8">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-xs font-bold tracking-wide text-blue-100/70">شانس‌مانس</span>
+                <span className="hero-live-pill"><span className="hero-live-dot" /> قرعه‌کشی زنده</span>
+              </div>
+              <div className="relative mx-auto my-2 w-fit py-3">
+                <RaffleWheel size="min(62vw, 36svh, 330px)" />
+              </div>
+              <div className="hero-draw-info flex items-center justify-between gap-4 rounded-2xl px-4 py-3.5">
+                <div>
+                  <p className="text-xs text-blue-100/60">قرعه‌کشی بعدی</p>
+                  <p className="mt-1 text-sm font-extrabold text-white">به‌زودی برگزار می‌شه</p>
+                </div>
+                <span className="hero-draw-icon" aria-hidden="true">✦</span>
+              </div>
+            </div>
+            <div className="hero-float-tag hero-float-tag-top" aria-hidden="true"><span>🎁</span> جایزه‌ی هیجان‌انگیز</div>
+            <div className="hero-float-tag hero-float-tag-bottom" aria-hidden="true"><span className="hero-live-dot" /> شفاف و قابل پیگیری</div>
           </motion.div>
         </div>
+
+        <a href="#rules" onClick={(e) => { e.preventDefault(); document.getElementById('rules')?.scrollIntoView({ behavior: 'smooth' }) }} className="hero-scroll-hint absolute bottom-5 left-1/2 z-10 hidden -translate-x-1/2 items-center gap-2 text-xs text-blue-100/50 sm:flex">
+          برای آشنایی بیشتر اسکرول کن <span aria-hidden="true">↓</span>
+        </a>
 
       </section>
 
@@ -146,10 +166,10 @@ export default function Home() {
 
       <section
         id="about"
-        className="snap-start min-h-svh flex flex-col justify-center max-w-6xl mx-auto px-4 py-20 md:py-24"
+        className="about-section snap-start min-h-svh flex flex-col justify-center max-w-6xl mx-auto px-4 py-20 md:py-24"
       >
         <motion.div {...fadeIn(0)} className="mb-8 text-center md:mb-12">
-          <p className="text-sm font-bold text-ice">داستان شانس‌بازی</p>
+          <p className="text-sm font-bold text-ice">داستان شانس مانس</p>
           <h2 className="mt-2 text-3xl font-extrabold md:text-4xl">درباره‌ی ما</h2>
           <span className="mx-auto mt-4 block h-1 w-16 rounded-full bg-white" />
         </motion.div>
@@ -162,14 +182,14 @@ export default function Home() {
             <div className="pointer-events-none absolute -left-16 -top-16 h-48 w-48 rounded-full bg-brand-400/10" />
             <div className="relative">
               <span className="inline-flex rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-bold text-ice">
-                ساده، شفاف، هیجان‌انگیز
+                شانس مانس؛ ساده، شفاف، هیجان‌انگیز
               </span>
               <h3 className="mt-5 max-w-xl text-2xl font-extrabold leading-relaxed sm:text-3xl">
-                هر بلیت، یک فرصت برای برنده‌شدن.
+                در شانس مانس، هر بلیت یک فرصت برای برنده‌شدن است.
               </h3>
               <p className="mt-4 max-w-2xl text-sm leading-8 text-ice sm:text-base">
-                شانس‌بازی جایی برای شرکت در قرعه‌کشی جایزه‌های واقعی است. تلاش می‌کنیم
-                مسیر شرکت‌کردن روشن و ساده باشد؛ از ثبت بلیت تا اعلام نتیجه، همه‌چیز
+                شانس مانس جایی برای شرکت در قرعه‌کشی جایزه‌های واقعی است. تلاش می‌کنیم
+                مسیر شرکت‌کردن روشن و ساده باشد؛ از ثبت شانس مانس تا اعلام نتیجه، همه‌چیز
                 را واضح توضیح می‌دهیم تا با خیال راحت تصمیم بگیری.
               </p>
               <button
@@ -203,7 +223,7 @@ export default function Home() {
 
       <section
         id="faq"
-        className="snap-start min-h-svh flex flex-col justify-center max-w-3xl mx-auto px-4 py-16"
+        className="faq-section snap-start min-h-svh flex flex-col justify-center max-w-3xl mx-auto px-4 py-16"
       >
         <motion.h2 {...fadeIn(0)} className="text-3xl font-extrabold mb-8 text-center">
           سوالات متداول
@@ -224,7 +244,7 @@ export default function Home() {
 
       <section
         id="contact"
-        className="snap-start min-h-svh flex flex-col justify-center max-w-5xl mx-auto px-4 py-20 md:py-24"
+        className="contact-section snap-start min-h-svh flex flex-col justify-center max-w-5xl mx-auto px-4 py-20 md:py-24"
       >
         <motion.div {...fadeIn(0)} className="mb-8 text-center md:mb-10">
           <p className="text-sm font-bold text-ice">پشت این صفحه، یک آدم واقعی هست</p>
@@ -285,5 +305,7 @@ export default function Home() {
         </motion.div>
       </section>
     </div>
+    <ScrollSequence />
+    </>
   )
 }

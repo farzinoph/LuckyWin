@@ -11,6 +11,7 @@ export function ActiveSectionProvider({ children }) {
   )
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useActiveSection() {
   return useContext(ActiveSectionContext)
 }

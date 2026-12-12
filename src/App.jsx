@@ -24,7 +24,7 @@ export default function App() {
     <AuthProvider>
       <ActiveSectionProvider>
         <PageTransitionProvider>
-          <div className="min-h-screen bg-linear-to-br from-navy-950 via-brand-700 to-brand-500">
+          <div className="min-h-screen bg-[#071126]">
             <ScrollManager />
             <Navbar />
 

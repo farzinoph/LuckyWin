@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { fetchRaffle, buyTickets } from '../lib/raffles'
 import { usePageTransition } from '../components/PageTransition'
+import { useAuth } from '../context/AuthContext'
 
 const toFa = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d])
 
@@ -51,6 +52,7 @@ function Slots({ total, filled, justBoughtNumbers = [] }) {
 }
 
 function PurchaseForm({ raffle, onSuccess }) {
+  const { user, authLoading } = useAuth()
   const remaining = raffle.capacity - raffle.joined
   const [quantity, setQuantity] = useState(1)
   const [name, setName] = useState('')
@@ -59,6 +61,22 @@ function PurchaseForm({ raffle, onSuccess }) {
   const [error, setError] = useState(null)
 
   const total = quantity * raffle.ticket_price
+
+  if (authLoading) {
+    return <p className="mt-5 text-center text-sm text-ice">در حال بررسی وضعیت حساب...</p>
+  }
+
+  if (!user) {
+    return (
+      <div className="mt-5 rounded-2xl border border-white/15 bg-white/5 p-5 text-center">
+        <p className="font-bold">برای خرید شانس مانس، اول وارد حسابت شو</p>
+        <p className="mt-2 text-sm text-ice/80">حساب نداری؟ از صفحهٔ ورود می‌تونی ثبت‌نام کنی.</p>
+        <Link to="/login" state={{ from: { pathname: `/raffle/${raffle.id}` } }} className={btnClass}>
+          ورود یا ثبت‌نام
+        </Link>
+      </div>
+    )
+  }
 
   const dec = () => setQuantity((q) => Math.max(1, q - 1))
   const inc = () => setQuantity((q) => Math.min(remaining, q + 1))
@@ -234,27 +252,39 @@ function StatusPanel({ raffle, boughtNumbers, onBuySuccess }) {
 
 export default function Raffle() {
   const { id } = useParams()
-  const [raffle, setRaffle] = useState(null)
-  const [error, setError] = useState(null)
-  const [boughtNumbers, setBoughtNumbers] = useState([])
+  const [raffleResult, setRaffleResult] = useState({ id: null, raffle: null, error: null })
+  const [purchaseResult, setPurchaseResult] = useState({ id: null, numbers: [] })
+  const raffle = raffleResult.id === id ? raffleResult.raffle : null
+  const error = raffleResult.id === id ? raffleResult.error : null
+  const boughtNumbers = purchaseResult.id === id ? purchaseResult.numbers : []
   const go = usePageTransition()
 
-  const load = () => {
-    fetchRaffle(id)
-      .then(setRaffle)
-      .catch((err) => setError(err.message))
-  }
+  const load = useCallback(async () => {
+    try {
+      const data = await fetchRaffle(id)
+      setRaffleResult({ id, raffle: data, error: null })
+    } catch (err) {
+      setRaffleResult({ id, raffle: null, error: err.message })
+    }
+  }, [id])
 
   useEffect(() => {
-    setRaffle(null)
-    setError(null)
-    setBoughtNumbers([])
-    load()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    let active = true
+    fetchRaffle(id)
+      .then((data) => {
+        if (active) setRaffleResult({ id, raffle: data, error: null })
+      })
+      .catch((err) => {
+        if (active) setRaffleResult({ id, raffle: null, error: err.message })
+      })
+    return () => { active = false }
   }, [id])
 
   const handleBuySuccess = (numbers) => {
-    setBoughtNumbers((prev) => [...prev, ...numbers])
+    setPurchaseResult((previous) => ({
+      id,
+      numbers: [...(previous.id === id ? previous.numbers : []), ...numbers],
+    }))
     load()
   }
 
@@ -281,7 +311,7 @@ export default function Raffle() {
   }
 
   return (
-    <section className="relative z-10 max-w-5xl mx-auto px-4 pt-28 pb-24">
+    <section className="raffle-detail-page relative z-10 max-w-5xl mx-auto px-4 pt-28 pb-24">
       <Link
         to="/raffles"
         onClick={(e) => {
@@ -296,7 +326,7 @@ export default function Raffle() {
       <div className="grid md:grid-cols-2 gap-10 items-start">
         <motion.div
           {...fade(0)}
-          className="aspect-square rounded-3xl bg-white/10 border border-white/20 grid place-items-center relative"
+          className="raffle-artwork aspect-square rounded-3xl bg-white/10 border border-white/20 grid place-items-center relative"
         >
           <span className="absolute top-4 right-4 px-3 py-1 rounded-full bg-white text-brand-700 text-xs font-bold">
             جایزه‌ی اصلی
@@ -323,7 +353,7 @@ export default function Raffle() {
 
           <motion.div
             {...fade(0.25)}
-            className="mt-8 p-6 rounded-3xl bg-white/10 border border-white/20 text-center"
+            className="purchase-panel mt-8 p-6 rounded-3xl bg-white/10 border border-white/20 text-center"
           >
             <StatusPanel
               raffle={raffle}

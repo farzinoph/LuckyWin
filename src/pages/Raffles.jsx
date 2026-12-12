@@ -25,7 +25,7 @@ function RaffleCard({ raffle, index }) {
     <motion.button
       {...fade(0.08 * index)}
       onClick={(e) => go(`/raffle/${raffle.id}`, e)}
-      className="text-right bg-white/10 border border-white/20 rounded-3xl p-5 hover:bg-white/15 transition-colors"
+      className="raffle-card text-right bg-white/10 border border-white/20 rounded-3xl p-5 hover:bg-white/15 transition-colors"
     >
       <div className="flex items-start justify-between">
         <span className="text-5xl">{raffle.emoji}</span>
@@ -64,7 +64,7 @@ export default function Raffles() {
   }, [])
 
   return (
-    <section className="relative z-10 max-w-5xl mx-auto px-4 pt-32 pb-24">
+    <section className="raffle-list-page relative z-10 max-w-5xl mx-auto px-4 pt-32 pb-24">
       <motion.div {...fade(0)} className="text-center mb-10">
         <p className="text-ice font-bold text-sm">همه‌ی قرعه‌کشی‌ها</p>
         <h1 className="text-3xl md:text-4xl font-extrabold mt-2">
